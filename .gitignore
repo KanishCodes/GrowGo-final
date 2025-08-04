@@ -1,0 +1,14 @@
+# Common ignore patterns for Node.js projects
+node_modules/
+.env
+.env.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Backend specific ignores
+/growgo-backend/dist/
+
+# Frontend specific ignores
+/growgo-frontend/.next/
+/growgo-frontend/.turbo/

@@ -1,0 +1,59 @@
+// This is your Prisma schema file,
+// learn more more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  name         String?
+  password     String
+  role         Role
+  products     Product[]
+  orders       Order[]   @relation("BusinessOrders") // Orders placed by this business
+  farmerOrders Order[]   @relation("FarmerOrders")   // Orders related to this farmer's products
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Product {
+  id                String    @id @default(uuid())
+  name              String
+  description       String?
+  price_per_unit    Decimal
+  unit              String
+  available_quantity Int
+  availability_date DateTime
+  is_available      Boolean
+  farmer            User      @relation(fields: [farmerId], references: [id])
+  farmerId          String
+  orders            Order[]
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model Order {
+  id          String   @id @default(uuid())
+  product     Product  @relation(fields: [productId], references: [id])
+  productId   String
+  farmer      User     @relation("FarmerOrders", fields: [farmerId], references: [id])
+  farmerId    String
+  business    User     @relation("BusinessOrders", fields: [businessId], references: [id])
+  businessId  String
+  quantity    Int
+  totalPrice  Decimal
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+enum Role {
+  FARMER
+  BUSINESS
+}
